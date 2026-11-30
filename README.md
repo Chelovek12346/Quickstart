@@ -57,6 +57,61 @@ Samples Folder: &nbsp;&nbsp; [/FtcRobotController/src/main/java/org/firstinspire
 
 The readme.md file located in the [/TeamCode/src/main/java/org/firstinspires/ftc/teamcode](TeamCode/src/main/java/org/firstinspires/ftc/teamcode) folder contains an explanation of the sample naming convention, and instructions on how to copy them to your own project space.
 
+## Sloth Hot Reload
+
+This project uses [Sloth](https://github.com/Dairy-Foundation/Sloth) for faster TeamCode deployment. These instructions are for the standard FTC SDK Gradle project in this repository, not a Dairy Templates project.
+
+### Standard SDK setup
+
+The Sloth Load plugin and Sloth runtime are configured in `TeamCode/build.gradle`. The Dairy Maven repository is already available through `build.dependencies.gradle` and is also declared in the TeamCode buildscript repositories for loading the plugin. If you are applying these steps to another standard FTC SDK project, add the Dairy releases repository (`https://repo.dairy.foundation/releases`) to both the TeamCode project repositories and the TeamCode buildscript repositories.
+
+The TeamCode buildscript needs the Load plugin classpath:
+
+```groovy
+buildscript {
+    repositories {
+        mavenCentral()
+        google()
+        maven { url 'https://repo.dairy.foundation/releases' }
+    }
+    dependencies {
+        classpath 'dev.frozenmilk:Load:0.3.2'
+    }
+}
+```
+
+Apply `dev.frozenmilk.sinister.sloth.load` after the Android application plugin, and add Sloth to the TeamCode dependencies:
+
+```groovy
+apply plugin: 'com.android.application'
+apply plugin: 'dev.frozenmilk.sinister.sloth.load'
+
+// In TeamCode's dependencies block:
+implementation 'dev.frozenmilk.sinister:Sloth:0.3.2'
+```
+
+Sync and deploy the app to the Robot Controller once with the normal Android Studio install task before using Sloth. Installing or changing libraries and changes to classes Sloth does not hot reload still require a full install.
+
+### FTC Dashboard
+
+Sloth requires its Dashboard-compatible fork. Replace `com.acmerobotics.dashboard:dashboard` with:
+
+```groovy
+implementation 'com.acmerobotics.slothboard:dashboard:0.3.2+0.6.0'
+```
+
+This repository already uses Slothboard and excludes the regular Dashboard artifact from its PedroPathing dependencies. If you add Road Runner or another library that brings in regular FTC Dashboard, exclude `com.acmerobotics.dashboard` from that dependency to avoid duplicate Dashboard classes. Libraries that depend on Dashboard should use `compileOnly` when possible so Slothboard supplies the runtime implementation.
+
+### Deploying with Sloth
+
+1. After the normal install and Gradle sync, open **Run > Edit Configurations** and add a **Gradle** configuration for `deploySloth` with Gradle project `:TeamCode`.
+2. Add a second Gradle configuration for `removeSlothRemote` with Gradle project `:TeamCode`. If running it alongside a TeamCode install configuration, put `removeSlothRemote` first.
+3. Run `deploySloth` to send TeamCode to the connected Robot Controller. Android Studio may not autocomplete the task name; enter it manually.
+
+Sloth applies changes when the active OpMode ends. It hot reloads classes in `org.firstinspires.ftc.teamcode` and subpackages; use a full install for changes outside that package or changes to libraries and other non-reloaded files.
+
+> **Known limitation:** Sloth 0.3.2 can fail to load when OnBotJava files or External Libraries are present on the Robot Controller. See the [upstream Sloth troubleshooting instructions](https://github.com/Dairy-Foundation/Sloth#trouble-shooting--known-bugs) before using it on a controller that has those files.
+
 # Release Information
 
 ## Version 12.0 (20260907-090034)
