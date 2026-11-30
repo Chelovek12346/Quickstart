@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.teleOps;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Scheduler;
@@ -11,6 +13,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.Commands;
 import org.firstinspires.ftc.teamcode.Movement;
 import org.firstinspires.ftc.teamcode.Storage;
+import org.firstinspires.ftc.teamcode.TestsAssyl.DashboardTestConfig;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 import com.qualcomm.robotcore.hardware.Gamepad;
@@ -18,6 +21,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 @TeleOp(name = "Teleop")
 public class Teleop extends OpMode {
+    private FtcDashboard dashboard;
     private final PoseFactory poseFactory = PoseFactory.degrees();
     private Follower follower;
     private Commands commands;
@@ -34,8 +38,14 @@ public class Teleop extends OpMode {
     private double shootingTime = 0;
 
     private double gatePose, hoodPose, rampPose;
+
+    double filterRPM = 0.0;
+    final double alpha = 0.3;
+
     @Override
     public void init() {
+
+        dashboard = FtcDashboard.getInstance();
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
         follower.setPose(Storage.autonomousEndPose);
@@ -208,5 +218,13 @@ public class Teleop extends OpMode {
         telemetry.addData("heading", commands.normalizeAngle(Math.toDegrees(heading)));
         telemetry.update();
 
+        TelemetryPacket packet = new TelemetryPacket();
+        packet.put("MaxRPM", 2550);
+        packet.put("MinRPM", 2350);
+        packet.put("RealRPM", commands.realRPM);
+        packet.put("TargetRPM", commands.targetRpm);
+
+        dashboard.sendTelemetryPacket(packet);
+        //3, 5, 7,9 , 11 ,13 - сделать подбор kV, kS (есче к данияру)
     }
 }

@@ -20,6 +20,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import java.util.function.BooleanSupplier;
 
 public class Commands {
+    public double flywheelAlpha = 0.3;
     public DcMotorEx flywheelLeft;   // на нём стоит энкодер
     public DcMotorEx flywheelRight;
     private DcMotor intake;
@@ -108,7 +109,7 @@ public class Commands {
             return;
         }
 
-        realRPM = ENCODER_SIGN * TPS2RPM(flywheelLeft.getVelocity());
+        realRPM = ENCODER_SIGN * TPS2RPM(flywheelLeft.getVelocity()) * flywheelAlpha + (1.0 - flywheelAlpha) * realRPM;
 
         double ff = FLY_KS + FLY_KV * targetRpm;
         double pid = FLY_KP * (targetRpm - realRPM);

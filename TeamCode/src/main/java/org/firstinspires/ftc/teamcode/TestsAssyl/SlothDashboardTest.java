@@ -13,7 +13,7 @@ public class SlothDashboardTest extends OpMode {
     private ElapsedTime timer;
 
     // Измени эту строку для проверки Sloth
-    private String buildMarker = "BUILD 3";
+    private String buildMarker = "BUILD dhjbhjbsdf";
 
     private double signal;
     private double error;
