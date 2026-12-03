@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.teleOps;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Scheduler;
@@ -34,8 +36,13 @@ public class Teleop extends OpMode {
     private double shootingTime = 0;
 
     private double gatePose, hoodPose, rampPose;
+
+    double filterRPM = 0.0;
+    final double alpha = 0.3;
+
     @Override
     public void init() {
+
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
         follower.setPose(Storage.autonomousEndPose);
@@ -207,6 +214,6 @@ public class Teleop extends OpMode {
         telemetry.addData("y", follower.pose().y());
         telemetry.addData("heading", commands.normalizeAngle(Math.toDegrees(heading)));
         telemetry.update();
-
+        //3, 5, 7,9 , 11 ,13 - сделать подбор kV, kS (есче к данияру)
     }
 }
